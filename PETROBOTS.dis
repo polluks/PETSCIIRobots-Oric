@@ -1,5 +1,5 @@
 ; da65 V2.19 - Git d8a486acd
-; Created:    2026-12-11 11:35:14
+; Created:    2026-12-11 11:52:18
 ; Input file: PETROBOTS.COM
 ; Page:       1
 
@@ -37,6 +37,28 @@ CUR_PATTERN_L   := $003A                        ; stores the memory location of 
 CUR_PATTERN_H   := $003B                        ; musical pattern being played.
 L0045           := $0045
 L00BD           := $00BD
+VIA_ORB         := $0300                        ; VIA Output Register B
+VIA_ORA         := $0301                        ; VIA Output Register A / Input Register A
+VIA_DDRB        := $0302                        ; VIA Data Direction Register B
+VIA_DDRA        := $0303                        ; VIA Data Direction Register A
+VIA_T1CL        := $0304                        ; VIA Timer 1 Counter Low
+VIA_T1CH        := $0305                        ; VIA Timer 1 Counter High
+VIA_T1LL        := $0306                        ; VIA Timer 1 Latch Low
+VIA_T1LH        := $0307                        ; VIA Timer 1 Latch High
+VIA_T2CL        := $0308                        ; VIA Timer 2 Counter Low
+VIA_T2CH        := $0309                        ; VIA Timer 2 Counter High
+VIA_SR          := $030A                        ; VIA Shift Register
+VIA_ACR         := $030B                        ; VIA Auxiliary Control Register
+VIA_PCR         := $030C                        ; VIA Peripheral Control Register
+VIA_IFR         := $030D                        ; VIA Interrupt Flag Register
+VIA_IER         := $030E                        ; VIA Interrupt Enable Register
+VIA_ORA_NH      := $030F                        ; VIA Output Register A (no handshake)
+FDC_CMD         := $0310                        ; FDC command / status register
+FDC_TRK         := $0311                        ; FDC track register
+FDC_SEC         := $0312                        ; FDC sector register
+FDC_DATA        := $0313                        ; FDC data register
+FDC_CTRL        := $0314                        ; FDC control register
+FDC_DRQ         := $0318                        ; FDC DRQ status
 L0320           := $0320
 BASIC           := $0401                        ; unused
 INIT_GAME       := $043C
@@ -198,7 +220,9 @@ L6027           := $6027
 L7048           := $7048
 L9000           := $9000
 L9773           := $9773
+HIRES_SCREEN    := $A000                        ; HIRES screen base
 LAD27           := $AD27
+TEXT_SCREEN     := $BB80                        ; Text screen base
 LDFF9           := $DFF9
 LE4A8           := $E4A8
 LE804           := $E804
@@ -3376,7 +3400,7 @@ DWL1:   .byte   $BB
         ldy     #$00
 L1DC3:  lda     ($04),y
         and     L1DE0
-        ora     $A000,y
+        ora     HIRES_SCREEN,y
         sta     ($06),y
 DWL5:   iny
         dex
@@ -8464,7 +8488,7 @@ L406D:  brk
         .byte   $20
 L4075:  jsr     L0BEE
         lda     #$05
-        sta     $A000
+        sta     HIRES_SCREEN
         sta     $A028
         lda     #$01
         sta     $A050
