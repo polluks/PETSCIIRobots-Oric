@@ -1,5 +1,5 @@
 ; da65 V2.19 - Git d8a486acd
-; Created:    2026-12-11 11:53:25
+; Created:    2026-12-11 11:55:31
 ; Input file: PETROBOTS.COM
 ; Page:       1
 
@@ -37,28 +37,31 @@ CUR_PATTERN_L   := $003A                        ; stores the memory location of 
 CUR_PATTERN_H   := $003B                        ; musical pattern being played.
 L0045           := $0045
 L00BD           := $00BD
-VIA_ORB         := $0300                        ; VIA Output Register B
-VIA_ORA         := $0301                        ; VIA Output Register A / Input Register A
-VIA_DDRB        := $0302                        ; VIA Data Direction Register B
-VIA_DDRA        := $0303                        ; VIA Data Direction Register A
-VIA_T1CL        := $0304                        ; VIA Timer 1 Counter Low
-VIA_T1CH        := $0305                        ; VIA Timer 1 Counter High
-VIA_T1LL        := $0306                        ; VIA Timer 1 Latch Low
-VIA_T1LH        := $0307                        ; VIA Timer 1 Latch High
-VIA_T2CL        := $0308                        ; VIA Timer 2 Counter Low
-VIA_T2CH        := $0309                        ; VIA Timer 2 Counter High
-VIA_SR          := $030A                        ; VIA Shift Register
-VIA_ACR         := $030B                        ; VIA Auxiliary Control Register
-VIA_PCR         := $030C                        ; VIA Peripheral Control Register
-VIA_IFR         := $030D                        ; VIA Interrupt Flag Register
-VIA_IER         := $030E                        ; VIA Interrupt Enable Register
-VIA_ORA_NH      := $030F                        ; VIA Output Register A (no handshake)
+STATUS          := $026A
+KEYBUF          := $02DF
+VIA_PRB         := $0300                        ; Port Register B
+VIA_PRA         := $0301                        ; Port Register A
+VIA_DDRB        := $0302                        ; Data Direction Register B
+VIA_DDRA        := $0303                        ; Data Direction Register A
+VIA_T1          := $0304                        ; Timer 1
+VIA_T1L         := $0306                        ; Timer 1 Latch
+VIA_T2          := $0308                        ; Timer 2
+VIA_SR          := $030A                        ; Shift Register
+VIA_ACR         := $030B                        ; Auxiliary Control Register
+VIA_PCR         := $030C                        ; Peripheral Control Register
+VIA_IFR         := $030D                        ; Interrupt Flags Register
+VIA_IER         := $030E                        ; Interrupt Enable Register
+VIA_PRA2        := $030F                        ; Port Register A without handshaking
 FDC_CMD         := $0310                        ; FDC command / status register
 FDC_TRK         := $0311                        ; FDC track register
 FDC_SEC         := $0312                        ; FDC sector register
 FDC_DATA        := $0313                        ; FDC data register
 FDC_CTRL        := $0314                        ; FDC control register
 FDC_DRQ         := $0318                        ; FDC DRQ status
+ACIA_DATA       := $031C
+ACIA_STATUS     := $031D
+ACIA_CMD        := $031E                        ; Command register
+ACIA_CTRL       := $031F                        ; Control register
 L0320           := $0320
 BASIC           := $0401                        ; unused
 INIT_GAME       := $043C
@@ -220,15 +223,38 @@ L6027           := $6027
 L7048           := $7048
 L9000           := $9000
 L9773           := $9773
-HIRES_SCREEN    := $A000                        ; HIRES screen base
+HIRES_SCREEN    := $A000                        ; HIRES screen memory base
 LAD27           := $AD27
-TEXT_SCREEN     := $BB80                        ; Text screen base
+SCREEN          := $BB80
+GETLINE         := $C592
 LDFF9           := $DFF9
 LE4A8           := $E4A8
 LE804           := $E804
 LEB78           := $EB78
+TEXT            := $EC21
+HIRES           := $EC33
 LEE20           := $EE20
+CURSET          := $F0C8
+CURMOV          := $F0FD
+DRAW            := $F110
+CHAR            := $F12D
+POINT           := $F1C8
+PAPER           := $F204
+INK             := $F210
 LF4D0           := $F4D0
+PRINT           := $F77C
+PING1           := $FA85
+SHOOT1          := $FA9B
+PING            := $FA9F
+EXPLODE1        := $FAB1
+SHOOT           := $FAB5
+ZAP1            := $FAC7
+EXPLODE         := $FACB
+ZAP             := $FAE1
+TICK1           := $FAFA
+TOCK1           := $FB10
+TICK            := $FB14
+TOCK            := $FB2A
         jsr     L0867
         jsr     L43BE
         jsr     L43CA
@@ -279,7 +305,7 @@ IRQ20:  ldy     $A923,x
         .byte   $47
         .byte   $0F
 L0867:  lda     #$0A
-        sta     $026A
+        sta     STATUS
         lda     CURSOR_X
         cmp     #$28
         bne     IRQ31
@@ -7602,7 +7628,7 @@ L3B4C:  stx     $C9
         rts
 
 L3B4F:  lda     #$00
-        sta     $02DF
+        sta     KEYBUF
         lda     #$14
         sta     L094B
         rts
